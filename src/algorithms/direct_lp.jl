@@ -17,7 +17,9 @@ function direct_lp(room::Room, adv::Adversary)
 
     # 1. The model, using  HiGHS as the solver
     model = Model(HiGHS.Optimizer)
-    # set_silent(model)                         # no solver log
+    set_silent(model)                         # no solver log
+    Ot     = sparse(adv.O')                           # column i of Ot = row i of O
+    rv, nz = rowvals(Ot), nonzeros(Ot)
 
     # 2. Variables
     @variable(model, v[1:n])                    # cost-to-go of every state
@@ -35,7 +37,11 @@ function direct_lp(room::Room, adv::Adversary)
             is_valid_move(room, cell, ACTIONS[a]) || continue
             s′ = state_index(room, cell + ACTIONS[a])
             i = sa_index(room, s, a)
-            @constraint(model, v[s] <= adv.m[i] + sum(adv.O[i, j] * q[j] for j in 1:k) + v[s′])
+            obs = AffExpr(0.0)                        # Σⱼ O[i, j] q[j], non-zeros only
+            for t in nzrange(Ot, i)
+                add_to_expression!(obs, nz[t], q[rv[t]])
+            end
+            @constraint(model, v[s] <= adv.m[i] + obs + v[s′])
         end
     end
      
