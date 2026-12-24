@@ -2,7 +2,13 @@
 
 julia_version = "1.13.1"
 manifest_format = "2.1"
-project_hash = "cf28a5cdf0c45ffd0844f4dde0cf556060b27bfc"
+project_hash = "e3fc9a86a8e50e3e9504e221692db1df6ae725b1"
+
+[[deps.AdversarialMDPs]]
+deps = ["BenchmarkTools", "DataStructures", "HiGHS", "JuMP", "LinearAlgebra", "Plots", "Printf", "Random", "SparseArrays"]
+path = "."
+uuid = "2d0e9e12-4f6b-4b8e-9c3a-1f5d7a0b6c42"
+version = "0.1.0"
 
 [[deps.AliasTables]]
 deps = ["PtrArrays", "Random"]
