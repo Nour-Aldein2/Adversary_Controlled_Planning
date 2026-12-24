@@ -13,7 +13,8 @@ function value_iteration(room::Room, c::AbstractVector{<:Real}; tol = 1e-9, max_
 
     for sweep in 1:max_iter
         Δ = 0.0                                  # largest change in this sweep
-        for s in 1:n
+        order = isodd(sweep) ? (n:-1:1) : (1:n)    # alternate directions: far fewer sweeps
+        for s in order
             cell = cell_of(room, s)
             if room.walls[cell] || cell in room.goals
                 continue
