@@ -30,19 +30,41 @@ function get_move_cost_vector(room::Room)
 end
 
 
+# function cost_vector(room::Room, sensor::Sensor)
+#     cost_vector = spzeros(length(room.walls) * length(ACTIONS))
+#     for s in 1:length(room.walls)
+#         for a in 1:length(ACTIONS)
+#             if !is_valid_move(room, cell_of(room, s), ACTIONS[a])
+#                 continue
+#             end
+#             s′ = cell_of(room, s) + ACTIONS[a]      # the cell the robot moves into
+#             i = sa_index(room, s, a)
+#             cost_vector[i] = getting_observed_cost(room, sensor, s′)
+#         end
+#     end
+#     return cost_vector
+# end
+
+
 function cost_vector(room::Room, sensor::Sensor)
-    cost_vector = spzeros(length(room.walls) * length(ACTIONS))
-    for s in 1:length(room.walls)
-        for a in 1:length(ACTIONS)
-            if !is_valid_move(room, cell_of(room, s), ACTIONS[a])
-                continue
-            end
-            s′ = cell_of(room, s) + ACTIONS[a]      # the cell the robot moves into
-            i = sa_index(room, s, a)
-            cost_vector[i] = getting_observed_cost(room, sensor, s′)
+    n = length(room.walls) * length(ACTIONS)
+    R = sensor.range
+    lo = max(sensor.position - CartesianIndex(R, R), CartesianIndex(1, 1))
+    hi = min(sensor.position + CartesianIndex(R, R), CartesianIndex(size(room.walls)))
+    idx, vals = Int[], Float64[]
+    for cell in lo:hi                                  # only cells the sensor could see
+        room.walls[cell] && continue
+        cost = getting_observed_cost(room, sensor, cell)
+        cost == 0 && continue
+        for a in eachindex(ACTIONS)                    # every move that enters this cell
+            from = cell - ACTIONS[a]
+            checkbounds(Bool, room.walls, from) || continue
+            room.walls[from] && continue
+            is_valid_move(room, from, ACTIONS[a]) || continue
+            push!(idx, sa_index(room, state_index(room, from), a))
+            push!(vals, cost)
         end
     end
-    return cost_vector
+    return sparsevec(idx, vals, n)
 end
-
 
