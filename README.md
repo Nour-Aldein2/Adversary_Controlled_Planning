@@ -1,5 +1,9 @@
 # AdversarialMDPs.jl
 
+<p align="center">
+  <img src="figures/double/static.png" alt="Double Oracle solution on a 540 × 960 room: the robot's paths and the adversary's sensors" width="100%">
+</p>
+
 A Julia implementation of path planning in a Markov decision process (MDP) whose costs are controlled
 by an adversary, reproducing *Planning in the Presence of Cost Functions Controlled by an Adversary*
 (McMahan, Gordon and Blum, ICML 2003).
@@ -145,6 +149,14 @@ printed in the terminal.
 
 ## Results
 
+<video src="PASTE-THE-VIDEO-LINK-HERE" controls muted loop width="100%"></video>
+
+The Double Oracle on a 540 × 960 room (518,400 cells, 50 sensors with range 150): it converges in 129
+iterations to a game value of 1329.3. The video shows each iteration: the robot's mix of paths, the
+sensors the adversary has tried, and the bounds closing in on the game value.
+
+### Benchmark: problems A–G
+
 All three methods reach the same game value on every problem. Run times differ from the paper's for
 four reasons:
 
@@ -152,8 +164,6 @@ four reasons:
 - value iteration instead of Dijkstra's algorithm as the robot's oracle;
 - a different map, sensor positions and sensor ranges, since the paper's map is not available;
 - different hardware (an Apple M1 Max).
-
-### Benchmark: problems A–G
 
 ![Run time of each method on problems A–G](figures/figure2.png)
 
@@ -170,27 +180,6 @@ four reasons:
 Both oracle methods are one to three orders of magnitude faster than the direct LP, and the gap grows
 with the grid size. Problems A, D, F and G finish in one iteration: with this map's sensor locations,
 the robot's shortest path is never seen, so these games are trivial.
-
-### Large test: a 540 × 960 room with 50 sensors
-
-The Double Oracle solves a 540 × 960 room (518,400 cells, 50 sensors with range 150) in 129 iterations,
-reaching a game value of 1329.3. The video shows each iteration: the robot's mix of paths, the
-sensors the adversary has tried, and the bounds closing in on the game value.
-
-<table>
-  <tr>
-    <td width="50%">
-      <video src="PASTE-THE-VIDEO-LINK-HERE" controls muted loop width="100%"></video>
-    </td>
-    <td width="50%">
-      <img src="figures/double/static.png" alt="Final Double Oracle solution on a 540 × 960 room" width="100%">
-    </td>
-  </tr>
-  <tr>
-    <td align="center">Double Oracle, iteration by iteration</td>
-    <td align="center">Final solution: the robot's paths and the adversary's sensors</td>
-  </tr>
-</table>
 
 ## Licence
 
