@@ -9,17 +9,13 @@ using AdversarialMDPs
 using Random, Printf, Plots
 const AM = AdversarialMDPs
 
-const PROBLEMS = [  # name, rows, cols, k   (Table 1)
+const PROBLEMS = [  # name, rows, cols, k   (grid sizes and k as in the paper's Table 1)
     ("A",  54,  45,  32), ("B",  54,  45, 328), ("C",  94,  79, 136), ("D", 135, 113,  32),
     ("E", 135, 113,  92), ("F", 269, 226,  16), ("G", 269, 226,  32)]
-const PAPER = Dict(  # (Double s, Double iterations, Single s, LP s): Table 1; Single read by eye from Figure 2
-    "A" => (1.9, 15, 5.0, 56.8),     "B" => (8.4, 47, 52.0, 104.2),   "C" => (10.5, 30, 67.0, 2835.4),
-    "D" => (10.2, 14, 30.0, 1266.0), "E" => (18.3, 30, 97.0, 8713.0), "F" => (39.8, 17, 70.0, NaN),
-    "G" => (41.1, 15, 124.0, NaN))
 const ROOT   = joinpath(@__DIR__, "..")
 const HB, WB = 54, 45                                   # base grid
 
-"""The 54 × 45 base map: outer walls, a few obstacles, start at the top left, three goals (as in Figure 1)."""
+"""The 54 × 45 base map: outer walls, a few obstacles, start at the top left, three goals."""
 function base_map()
     walls = fill(false, HB, WB)
     walls[[1, HB], :] .= true
@@ -133,7 +129,7 @@ function (@main)(args)
         sgl, tS = timed(() -> single_oracle(room, adv), runs)
         dbl, tD = timed(() -> double_oracle(room, adv), runs)
         tL = NaN
-        if do_lp                                               # every problem, F and G too
+        if do_lp
             lp, tL = timed(() -> direct_lp(room, adv), runs)
             abs(lp[1] - dbl.value) < 1e-4 || @warn "$name: direct LP value differs" lp[1] dbl.value
         end
@@ -145,33 +141,25 @@ function (@main)(args)
 
     # ---- Table 1 ----
     fmt(v) = isnan(v) ? "-" : @sprintf("%.2f", v)
-    lines = [@sprintf("%-2s %-10s %4s %5s %9s %10s %10s %5s %5s %10s │ %8s %8s %8s %6s",
-                      "", "grid", "k", "range", "LP (s)", "Single (s)", "Double (s)", "itS", "itD", "value",
-                      "paper LP", "paper S", "paper D", "pap.it")]
+    lines = [@sprintf("%-2s %-10s %4s %5s %9s %10s %10s %5s %5s %10s",
+                      "", "grid", "k", "range", "LP (s)", "Single (s)", "Double (s)", "itS", "itD", "value")]
     for r in rows
-        pD, pit, pS, pL = PAPER[r.name]
-        push!(lines, @sprintf("%-2s %-10s %4d %5d %9s %10.2f %10.2f %5d %5d %10.3f │ %8s %8.1f %8.1f %6d",
-                              r.name, "$(r.h) x $(r.w)", r.k, r.R, fmt(r.tL), r.tS, r.tD, r.itS, r.itD, r.value,
-                              isnan(pL) ? "-" : @sprintf("%.1f", pL), pS, pD, pit))
+        push!(lines, @sprintf("%-2s %-10s %4d %5d %9s %10.2f %10.2f %5d %5d %10.3f",
+                              r.name, "$(r.h) x $(r.w)", r.k, r.R, fmt(r.tL), r.tS, r.tD, r.itS, r.itD, r.value))
     end
-    push!(lines, "Times: mean of $runs run(s) after an untimed warm-up. Paper S is read by eye from Figure 2 (±3 s).")
+    push!(lines, "Times: mean of $runs run(s) after an untimed warm-up.")
     table = join(lines, "\n")
     println("\n", table)
     mkpath(joinpath(ROOT, "results"))
     write(joinpath(ROOT, "results", "table1.txt"), table * "\n")
 
-    # ---- Figure 2: yours beside the paper's (log scale, LP included) ----
+    # ---- Figure 2: run time of each method (log scale) ----
     names = [r.name for r in rows]
-    p1 = log_bars(names, [([r.tL for r in rows], :royalblue, "Direct LP"),
-                          ([r.tS for r in rows], :red,       "Single Oracle"),
-                          ([r.tD for r in rows], :limegreen, "Double Oracle")];
-                  title = "This implementation")
-    p2 = log_bars(names, [([PAPER[n][4] for n in names], :royalblue, "Direct LP (Table 1)"),
-                          ([PAPER[n][3] for n in names], :red,       "Single Oracle (read by eye)"),
-                          ([PAPER[n][1] for n in names], :limegreen, "Double Oracle (Table 1)")];
-                  title = "Paper (Table 1 and Figure 2)")
-    fig = plot(p1, p2; layout = (1, 2), size = (1400, 550), dpi = 150,
-               left_margin = 6Plots.mm, bottom_margin = 6Plots.mm)
+    fig = log_bars(names, [([r.tL for r in rows], :royalblue, "Direct LP"),
+                           ([r.tS for r in rows], :red,       "Single Oracle"),
+                           ([r.tD for r in rows], :limegreen, "Double Oracle")];
+                   title = "Run time of each method")
+    plot!(fig; size = (900, 550), dpi = 150, left_margin = 6Plots.mm, bottom_margin = 6Plots.mm)
     mkpath(joinpath(ROOT, "figures"))
     savefig(fig, joinpath(ROOT, "figures", "figure2.png"))
     println("Saved results/table1.txt and figures/figure2.png")

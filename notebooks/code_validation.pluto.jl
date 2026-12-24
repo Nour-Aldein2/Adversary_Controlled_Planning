@@ -83,6 +83,9 @@ begin
     mixed_cost(adv32, q1) == pure_cost(adv32, 1)
 end
 
+# ╔═╡ 1bb6e485-54f4-4d77-90a6-bf4bd0c07c5f
+
+
 # ╔═╡ d637b2b2-f6c2-4933-bbba-c473c4857983
 begin
     valLP, qLP, vLP = direct_lp(room, adv32)
@@ -91,6 +94,39 @@ begin
     best_pure  = maximum(value_iteration(room, pure_cost(adv32, j))[st] for j in 1:size(adv32.O, 2))
     valLP, best_reply ≈ valLP, best_pure <= valLP + 1e-6
 end
+
+# ╔═╡ b221ef6a-2f4e-41e4-8c4e-fec426ce7491
+
+
+# ╔═╡ cbbd07bf-4430-4e45-aeaa-916024ccdfdd
+begin
+    M2 = [34.0 4.0; 4.0 34.0]
+    ad.master_lp(M2)
+end
+
+# ╔═╡ 0e6b2847-1d80-4e6f-8fce-412e7069b828
+begin
+    res2 = ad.single_oracle(M2)
+    res2.value, res2.rows, res2.iter
+end
+
+# ╔═╡ a1d8dd69-470d-4be4-b945-6903a95103d4
+begin
+    Mrps = [0.0 1.0 -1.0; -1.0 0.0 1.0; 1.0 -1.0 0.0]
+    resrps = ad.single_oracle(Mrps)
+    resrps.value, resrps.p, resrps.q
+end
+
+# ╔═╡ 654ef37d-fcb0-4a49-a01f-34e86def7ee0
+begin
+    Mr    = rand(Xoshiro(1), 20, 5)
+    resr  = ad.single_oracle(Mr)
+    full  = ad.master_lp(Mr)[1]
+    isapprox(resr.value, full; atol = 1e-5), length(resr.rows)
+end
+
+# ╔═╡ bab4eb9e-62b1-4970-a8dc-0456e37cdc20
+
 
 # ╔═╡ Cell order:
 # ╠═0755b5dc-d2e6-11f1-a771-5f3f49168a19
@@ -110,4 +146,11 @@ end
 # ╠═6bda0702-bcd9-4b93-9a06-2ca8b7ecfde5
 # ╠═2bf29090-467e-4c4c-8ff5-b1a3544e9bc5
 # ╠═239052b7-c0c6-433a-b5a0-6f1eca0b2630
+# ╠═1bb6e485-54f4-4d77-90a6-bf4bd0c07c5f
 # ╠═d637b2b2-f6c2-4933-bbba-c473c4857983
+# ╠═b221ef6a-2f4e-41e4-8c4e-fec426ce7491
+# ╠═cbbd07bf-4430-4e45-aeaa-916024ccdfdd
+# ╠═0e6b2847-1d80-4e6f-8fce-412e7069b828
+# ╠═a1d8dd69-470d-4be4-b945-6903a95103d4
+# ╠═654ef37d-fcb0-4a49-a01f-34e86def7ee0
+# ╠═bab4eb9e-62b1-4970-a8dc-0456e37cdc20
